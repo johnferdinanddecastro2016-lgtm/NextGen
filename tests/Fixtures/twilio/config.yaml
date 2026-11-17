@@ -1,0 +1,8 @@
+version: 1
+name: twilio-contract
+description: Local contract for reservation SMS transport testing only
+origin: api.twilio.com
+interceptRequests: true
+scenarios:
+  - name: default
+    path: default.js

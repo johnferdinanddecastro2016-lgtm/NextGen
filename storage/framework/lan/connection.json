@@ -1,0 +1,9 @@
+﻿{
+    "subnet":  "10.226.205.0/24",
+    "nginx":  "C:\\Program Files\\Herd\\resources\\app.asar.unpacked\\resources\\bin\\nginx\\nginx.exe",
+    "php":  "C:\\laragon\\bin\\php\\php-8.3.33-Win32-vs16-x64\\php.exe",
+    "certificate":  "C:\\Users\\johnf\\Herd\\NextGen\\storage\\framework\\lan\\site.crt",
+    "address":  "10.226.205.215",
+    "port":  8443,
+    "url":  "https://10.226.205.215:8443"
+}

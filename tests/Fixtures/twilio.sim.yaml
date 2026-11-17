@@ -1,0 +1,8 @@
+simulation: resort-sms-transport
+routing: path
+mocks:
+  - name: twilio-contract
+    routeKey: twilio
+    origin:
+      - api.twilio.com
+    path: tests/Fixtures/twilio

@@ -1,0 +1,22 @@
+simulation: resort-sms-transport
+purpose: Verify real PHP form encoding, Basic authentication, queued acceptance, status retrieval, and provider rejection without sending messages.
+sources:
+  - https://www.twilio.com/docs/messaging/api/message-resource
+assumptions:
+  - id: sms-transport-contract
+    status: supported
+    claim: Only the Messages POST and single-message GET paths used by SmsGateway are modeled.
+    reason: The local stand-in exercised accepted submission, status retrieval, and provider rejection; this does not establish real provider behavior.
+    verification: On 2026-11-13, both transport tests passed with seven assertions after test-isolation changes. Three requests were mocked and zero passed through to the real provider.
+    source: tests/Integration/SmsTransportTest.php; tests/Fixtures/twilio/default.js; storage/framework/testing/sms-transport-after-hardening.ndjson
+    updated_at: '2026-11-13'
+  - id: queued-is-not-delivered
+    status: supported
+    claim: Queued is not delivered. The simulated delivered result represents a subsequent authenticated status response.
+    reason: The caller preserves accepted_by_provider after submission and records delivered only after the modeled status retrieval.
+    verification: The real PHP transport test passed the accepted_by_provider and delivered assertions in the 2026-11-13 local simulation run.
+    source: app/SmsGateway.php; tests/Integration/SmsTransportTest.php; storage/framework/testing/sms-transport-after-hardening.ndjson
+    updated_at: '2026-11-13'
+unverified:
+  - Real credentials, Philippines sender approval, carrier delivery, pricing, account permissions, and provider availability.
+  - Owner workspace mock search was unavailable because Postman CLI is signed out.
