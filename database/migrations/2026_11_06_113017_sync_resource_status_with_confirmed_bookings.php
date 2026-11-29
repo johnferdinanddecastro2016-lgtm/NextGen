@@ -18,7 +18,7 @@ return new class extends Migration
                 ), 0) >= resources.quantity THEN 'booked'
                 ELSE 'available'
             END
-            WHERE is_active = 1 AND status NOT IN ('maintenance', 'archived')
+            WHERE is_active = TRUE AND status NOT IN ('maintenance', 'archived')
         SQL);
     }
 
