@@ -1,0 +1,86 @@
+[
+    {
+        "name": "Deluxe Room",
+        "type": "Room",
+        "description": "A comfortable room for two with a relaxing sleeping area and private bathroom.",
+        "rate": 200,
+        "capacity": 2,
+        "quantity": 1,
+        "amenities": ["Air Conditioning", "Private Bathroom", "Wi-Fi"],
+        "image": "facilities/deluxe-room.jpg",
+        "status": "available",
+        "is_active": true
+    },
+    {
+        "name": "Family Room",
+        "type": "Room",
+        "description": "A spacious room with a sitting area for families enjoying a resort getaway.",
+        "rate": 200,
+        "capacity": 6,
+        "quantity": 1,
+        "amenities": ["Air Conditioning", "Sitting Area", "Private Bathroom"],
+        "image": "facilities/family-room.jpg",
+        "status": "available",
+        "is_active": true
+    },
+    {
+        "name": "Garden Room",
+        "type": "Room",
+        "description": "A cozy room for two to rest between swimming and spending time around the resort.",
+        "rate": 200,
+        "capacity": 2,
+        "quantity": 1,
+        "amenities": ["Air Conditioning", "Private Bathroom"],
+        "image": "facilities/garden-room.jpg",
+        "status": "available",
+        "is_active": true
+    },
+    {
+        "name": "Grand Function Hall",
+        "type": "Function Hall",
+        "description": "An indoor event venue for receptions, birthdays, reunions, and group celebrations.",
+        "rate": 200,
+        "capacity": 80,
+        "quantity": 1,
+        "amenities": ["Tables and Chairs", "Covered Venue"],
+        "image": "facilities/function-hall.jpg",
+        "status": "available",
+        "is_active": true
+    },
+    {
+        "name": "Garden Function Hall",
+        "type": "Function Hall",
+        "description": "An airy covered event pavilion overlooking the resort garden for family gatherings and celebrations.",
+        "rate": 200,
+        "capacity": 40,
+        "quantity": 1,
+        "amenities": ["Tables and Chairs", "Open-air Pavilion", "Covered Venue"],
+        "image": "facilities/garden-function-hall.jpg",
+        "status": "available",
+        "is_active": true
+    },
+    {
+        "name": "Poolside Nipa Cottage",
+        "type": "Cottage",
+        "description": "A shaded open-air nipa cottage with a picnic table and benches for poolside day use.",
+        "rate": 300,
+        "capacity": 8,
+        "quantity": 3,
+        "amenities": ["Picnic Table", "Benches", "Thatched Roof", "Open-air Seating"],
+        "image": "facilities/cottage.jpg",
+        "status": "available",
+        "is_active": true
+    },
+    {
+        "name": "Family Picnic Cottage",
+        "type": "Cottage",
+        "description": "A bamboo picnic cottage for sharing meals and relaxing together during a resort day trip.",
+        "rate": 300,
+        "capacity": 12,
+        "quantity": 3,
+        "amenities": ["Picnic Table", "Benches", "Thatched Roof", "Open-air Seating"],
+        "image": "facilities/cottage.jpg",
+        "status": "available",
+        "is_active": true
+    }
+]

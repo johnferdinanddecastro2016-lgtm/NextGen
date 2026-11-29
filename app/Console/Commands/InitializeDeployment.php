@@ -43,6 +43,7 @@ class InitializeDeployment extends Command
 
             if (! Resource::exists()) {
                 $resources = json_decode(file_get_contents(database_path('seeders/deployment-resources.json')), true, 512, JSON_THROW_ON_ERROR);
+                $resources = array_merge($resources, json_decode(file_get_contents(database_path('seeders/resort-collection.json')), true, 512, JSON_THROW_ON_ERROR));
                 foreach ($resources as $resource) {
                     Resource::create($resource);
                 }

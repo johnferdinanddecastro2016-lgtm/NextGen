@@ -1,4 +1,4 @@
-Email sign-in is unavailable. The resort owner must complete the sender email configuration.<?php
+<?php
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;

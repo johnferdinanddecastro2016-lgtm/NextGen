@@ -19,14 +19,14 @@ class InitializeDeploymentTest extends TestCase
         $owner = User::sole();
         $this->assertTrue($owner->isOwner());
         $this->assertTrue(Hash::check('initial-secure-password-123', $owner->password));
-        $this->assertDatabaseCount('resources', 4);
+        $this->assertDatabaseCount('resources', 11);
         $this->assertDatabaseHas('resources', ['type' => 'Cottage', 'image' => 'facilities/cottage.jpg']);
         Resource::where('type', 'Room')->update(['rate' => 1234]);
         $owner->update(['password' => 'changed-secure-password-123']);
 
         $this->artisan('resort:initialize-deployment')->assertSuccessful();
         $this->assertDatabaseCount('users', 1);
-        $this->assertDatabaseCount('resources', 4);
+        $this->assertDatabaseCount('resources', 11);
         $this->assertTrue(Hash::check('changed-secure-password-123', $owner->fresh()->password));
         $this->assertDatabaseHas('resources', ['type' => 'Room', 'rate' => 1234]);
     }
