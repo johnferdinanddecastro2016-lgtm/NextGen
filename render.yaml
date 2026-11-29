@@ -1,0 +1,50 @@
+databases:
+  - name: nextgen-free-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "17"
+    databaseName: nextgen_free_db
+    user: nextgen_free_db_user
+    ipAllowList: []
+
+services:
+  - type: web
+    name: nextgen-resort-free
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: Pascual Resort
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: johnferdinanddecastro2016@gmail.com
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: nextgen-free-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: MAIL_MAILER
+        value: log
+      - key: WEB_CONCURRENCY
+        value: "2"

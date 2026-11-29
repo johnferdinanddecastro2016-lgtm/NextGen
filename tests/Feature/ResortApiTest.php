@@ -39,14 +39,15 @@ class ResortApiTest extends TestCase
         $this->assertDatabaseHas('activities', ['type' => 'resource_removed', 'subject_id' => $id]);
     }
 
-    public function test_removing_a_listing_with_booking_history_archives_it(): void
+    public function test_removing_a_listing_with_booking_history_is_rejected_without_archiving(): void
     {
         $owner = User::factory()->create(['role' => 'owner']);
         $booking = Booking::factory()->create(['status' => 'completed']);
 
-        $this->actingAs($owner)->deleteJson('/api/v1/resources/'.$booking->resource_id)->assertOk();
+        $this->actingAs($owner)->deleteJson('/api/v1/resources/'.$booking->resource_id)->assertUnprocessable()->assertJsonValidationErrors('resource');
 
-        $this->assertFalse($booking->resource->fresh()->is_active);
+        $this->assertTrue($booking->resource->fresh()->is_active);
+        $this->assertDatabaseMissing('activities', ['type' => 'resource_removed', 'subject_id' => $booking->resource_id]);
         $this->assertModelExists($booking);
     }
 

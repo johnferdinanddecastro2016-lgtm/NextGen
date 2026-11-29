@@ -13,14 +13,21 @@ class UserSeeder extends Seeder
         if (! app()->environment(['local', 'testing'])) {
             throw new \RuntimeException('Development accounts are disabled outside local/testing.');
         }
-        User::firstOrCreate(
-            ['email' => 'admin@nextgenpascualresort.com'],
+        $email = config('auth.admin.email');
+        $password = config('auth.admin.password');
+
+        if (! is_string($email) || $email === '' || ! is_string($password) || $password === '') {
+            throw new \RuntimeException('Set ADMIN_EMAIL and ADMIN_PASSWORD before seeding the admin account.');
+        }
+
+        User::updateOrCreate(
+            ['username' => 'admin'],
             [
                 'name' => 'Pascual Resort Admin',
-                'username' => 'admin',
+                'email' => $email,
                 'role' => 'owner',
                 'phone' => '09171234567',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make($password),
             ]
         );
 

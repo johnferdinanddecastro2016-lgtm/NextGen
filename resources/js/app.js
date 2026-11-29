@@ -459,3 +459,15 @@ document.querySelectorAll("[data-notification-action]").forEach((form) => {
         }
     });
 });
+
+function constrainNumericInput(input) {
+    const phone = ["phone", "guest_phone", "contact_phone"].includes(input.name);
+    if (!phone && !input.hasAttribute("data-digits-only")) return;
+    input.inputMode = "numeric";
+    input.pattern = phone ? "[0-9]{1,11}" : "[0-9]+";
+    if (phone) input.maxLength = 11;
+    input.addEventListener("input", () => {
+        input.value = input.value.replace(/[^0-9]/g, "").slice(0, input.maxLength > 0 ? input.maxLength : undefined);
+    });
+}
+document.querySelectorAll("input").forEach(constrainNumericInput);

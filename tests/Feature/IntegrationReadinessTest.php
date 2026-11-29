@@ -89,7 +89,7 @@ class IntegrationReadinessTest extends TestCase
         $booking = Booking::factory()->create(['customer_user_id' => $customer->id, 'payment_method' => 'gcash', 'total_amount' => 5000, 'status' => 'confirmed']);
         Payment::create(['booking_id' => $booking->id, 'amount' => 500, 'method' => 'gcash', 'status' => 'pending', 'reference' => 'FIRST123']);
 
-        $this->actingAs($customer)->postJson(route('payments.submit', $booking), ['method' => 'gcash', 'amount' => 500, 'reference' => 'SECOND123', 'receipt' => UploadedFile::fake()->image('proof.jpg')])
+        $this->actingAs($customer)->postJson(route('payments.submit', $booking), ['method' => 'gcash', 'amount' => 500, 'reference' => '9876543210123', 'receipt' => UploadedFile::fake()->image('proof.jpg')])
             ->assertUnprocessable()->assertJsonValidationErrors('amount');
 
         $this->assertDatabaseCount('payments', 1);

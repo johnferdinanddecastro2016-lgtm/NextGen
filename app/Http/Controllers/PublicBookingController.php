@@ -17,7 +17,7 @@ class PublicBookingController extends Controller
         return [
             'resource_id' => ['required', 'integer', 'exists:resources,id'],
             'guest_name' => ['required', 'string', 'max:255'], 'guest_email' => ['required', 'email', 'max:255'],
-            'guest_phone' => ['required', 'string', 'max:40'], 'guest_address' => ['required', 'string', 'max:2000'],
+            'guest_phone' => ['required', 'string', 'max:11', 'regex:/^[0-9]+$/'], 'guest_address' => ['required', 'string', 'max:2000'],
             'check_in' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
             'check_out' => ['required', 'date_format:Y-m-d', 'after_or_equal:check_in'],
             'guests' => ['required', 'integer', 'between:1,10000'], 'units' => ['sometimes', 'integer', 'between:1,10000'], 'notes' => ['nullable', 'string', 'max:5000'],

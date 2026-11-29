@@ -6,9 +6,10 @@
     <title>@yield('title', 'NextGen Pascual Resort')</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="@auth authenticated-layout @else guest-layout @endauth">
+<body class="@auth authenticated-layout {{ auth()->user()->isUser() ? 'customer-layout' : '' }} @else guest-layout @endauth">
     <div class="app-shell">
         @auth
+            @if(!auth()->user()->isUser())
             <div class="sidebar-overlay" id="sidebarOverlay"></div>
             <aside class="sidebar" id="sidebarMenu">
                 <div class="brand-wrap">
@@ -88,6 +89,7 @@
                     </form>
                 </div>
             </aside>
+            @endif
         @endauth
 
         <div class="main-content">
@@ -106,16 +108,23 @@
             @auth
                 <header class="topbar">
                     <div class="topbar-context">
-                        <strong>@yield('title', 'NextGen Pascual Resort')</strong>
-                        <span>{{ auth()->user()->isUser() ? 'Customer portal' : auth()->user()->role.' workspace' }}</span>
+                        @if(auth()->user()->isUser())
+                            <a href="{{ route('resources.index') }}" class="guest-resort-brand">NextGen <span>Pascual Resort</span></a>
+                            <span>Your next getaway starts here</span>
+                        @else
+                            <strong>@yield('title', 'NextGen Pascual Resort')</strong>
+                            <span>{{ auth()->user()->role }} workspace</span>
+                        @endif
                     </div>
                     <div class="topbar-actions">
                         @if(auth()->user()->isUser())
                             <a href="{{ route('customer.notifications') }}" class="customer-notification-bell" aria-label="Notifications, {{ $unreadCustomerNotifications }} unread"><x-icon name="bell" />@if($unreadCustomerNotifications > 0)<span>{{ $unreadCustomerNotifications > 99 ? '99+' : $unreadCustomerNotifications }}</span>@endif</a>
                         @endif
+                        @if(!auth()->user()->isUser())
                         <button type="button" class="sidebar-toggle" aria-label="Toggle navigation" aria-controls="sidebarMenu" aria-expanded="false" id="sidebarToggle">
                             <x-icon name="menu" />
                         </button>
+                        @endif
                         <div class="profile-menu-wrap" style="position: relative;">
                             <button type="button" class="profile-button" aria-expanded="false" aria-label="Open profile menu">
                                 <x-user-avatar :user="auth()->user()" class="avatar" />
@@ -145,6 +154,13 @@
                         </div>
                     </div>
                 </header>
+                @if(auth()->user()->isUser())
+                    <nav class="guest-resort-nav" aria-label="Guest navigation">
+                        @foreach(['resources.index' => 'Rooms and Facilities', 'my-booking' => 'My Booking', 'my-payments' => 'My Payments', 'customer.notifications' => 'Notifications', 'profile.edit' => 'My Profile'] as $guestRoute => $guestLabel)
+                            <a href="{{ route($guestRoute) }}" @class(['guest-resort-link', 'is-active' => request()->routeIs($guestRoute) || ($guestRoute === 'resources.index' && request()->routeIs('resources.show', 'home', 'customer.resource'))]) @if(request()->routeIs($guestRoute)) aria-current="page" @endif><x-icon :name="['resources.index' => 'resource', 'my-booking' => 'booking', 'my-payments' => 'payment', 'customer.notifications' => 'bell', 'profile.edit' => 'user'][$guestRoute]" />{{ $guestLabel }}</a>
+                        @endforeach
+                    </nav>
+                @endif
             @endauth
 
             <main>

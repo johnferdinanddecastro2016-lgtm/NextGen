@@ -4,6 +4,56 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+.customer-layout {
+    --page-bg: #f4f7fe;
+    --primary-button: #2563eb;
+    --primary-button-hover: #1d4ed8;
+    --heading: #153466;
+    --green: #2563eb;
+    --green-dark: #1e40af;
+}
+
+.customer-layout .app-shell { display: block; }
+.customer-layout .main-content { margin-left: 0; width: 100%; }
+.customer-layout .topbar { position: relative; height: 80px; padding: 16px max(24px, calc((100vw - 1200px) / 2)); background: white; }
+.guest-resort-brand { display: flex; align-items: baseline; gap: 8px; color: #1d4ed8; font-size: 23px; font-weight: 800; text-decoration: none; letter-spacing: -0.04em; }
+.guest-resort-brand span { color: #64748b; font-size: 12px; font-weight: 500; letter-spacing: 0; }
+.guest-resort-nav { display: flex; gap: 8px; overflow-x: auto; padding: 10px max(24px, calc((100vw - 1200px) / 2)); background: white; border-bottom: 1px solid #e3eafa; }
+.guest-resort-link { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; padding: 11px 16px; border: 1px solid transparent; border-radius: 12px; color: #64748b; font-size: 13px; font-weight: 600; text-decoration: none; transition: background 160ms, color 160ms; }
+.guest-resort-link:hover { color: #1d4ed8; background: #f5f8ff; }
+.guest-resort-link.is-active { color: #1d4ed8; background: #eff5ff; border-color: #dbe8ff; }
+.guest-resort-link:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
+.customer-layout .page-wrap { max-width: 1200px; margin-inline: auto; padding: 28px 24px; }
+.guest-welcome { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: clamp(28px, 4vw, 44px); margin-bottom: 32px; overflow: hidden; border: 1px solid #315bc2; border-radius: 24px; color: white; background: radial-gradient(ellipse at top right, #3c85ef 0, transparent 60%), linear-gradient(120deg, #142f74, #1d4ed8); box-shadow: 0 14px 36px #1e40af18; }
+.guest-welcome::after { content: ''; position: absolute; z-index: -1; width: 400px; height: 400px; top: -200px; right: -90px; border: 50px solid #ffffff06; border-radius: 50%; pointer-events: none; }
+.guest-welcome .guest-hero-action { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 12px 20px; margin-top: 24px; border-radius: 12px; background: white; color: #1e40af; font-size: 13px; font-weight: 700; text-decoration: none; box-shadow: 0 4px 12px #10296320; }
+.guest-welcome .guest-hero-action:hover { background: #eaf2ff; }
+.guest-hero-action:focus-visible { outline: 3px solid #bfdbfe; outline-offset: 4px; }
+.guest-welcome-note { display: flex; flex-direction: column; align-items: start; gap: 16px; flex-shrink: 0; width: 220px; padding: 24px; border: 1px solid #ffffff30; border-radius: 20px; color: #e0ecff; background: #ffffff0d; font-size: 13px; line-height: 1.8; }
+.guest-welcome-note > .icon { width: 28px; height: 28px; padding: 10px; box-sizing: content-box; border-radius: 14px; background: #ffffff15; }
+.customer-layout [data-availability-list] > article { border-radius: 20px; border-color: #e0e8f5; box-shadow: 0 4px 18px #1e40af06; transition: box-shadow 160ms, border-color 160ms; }
+.customer-layout [data-availability-list] > article:hover { border-color: #bfdbfe; box-shadow: 0 12px 28px #1e40af12; }
+.customer-layout .panel { border-radius: 18px; border-color: #e0e8f5; }
+.customer-layout .guest-search-panel { padding: 24px; box-shadow: 0 4px 20px #1e40af04; }
+.customer-layout .page-title { font-size: clamp(24px, 3vw, 30px); letter-spacing: -0.035em; }
+.customer-layout .welcome-subtitle { font-size: 14px; line-height: 1.7; }
+.customer-layout .button { min-height: 44px; border-radius: 12px; font-size: 13px; }
+.customer-layout .input, .customer-layout .select { min-height: 44px; border-radius: 10px; font-size: 14px; background-color: #fbfcff; }
+.customer-layout .input:focus, .customer-layout .select:focus { border-color: #60a5fa; outline: 3px solid #dbeafe; outline-offset: 1px; }
+.customer-layout .user-name { font-size: 13px; }
+.customer-layout #explore-spaces { scroll-margin-top: 24px; }
+@media (max-width: 640px) {
+    .customer-layout .topbar { height: 76px; padding: 16px; }
+    .guest-resort-brand { align-items: start; flex-direction: column; gap: 0; font-size: 20px; }
+    .guest-resort-brand span { font-size: 11px; }
+    .guest-resort-nav { gap: 4px; padding-inline: 12px; }
+    .guest-resort-link { gap: 6px; padding-inline: 12px; font-size: 12px; }
+    .customer-layout .page-wrap { padding: 24px 16px; }
+    .guest-welcome { align-items: start; flex-direction: column; gap: 24px; border-radius: 20px; }
+    .guest-welcome-note { flex-direction: row; align-items: center; width: 100%; padding: 16px; }
+    .customer-layout .guest-search-panel { padding: 20px; }
+}
+
 :root {
     --green: #2563eb;
     --green-dark: #1e40af;

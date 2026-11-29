@@ -6,17 +6,28 @@
 @php($canManageResources = auth()->user()->can('create', App\Models\Resource::class))
 @php($canAddResources = $canManageResources)
 <div class="page-wrap">
-    <div class="welcome-row">
+    @if(auth()->user()->isUser())
+        <section class="guest-welcome">
+            <div class="max-w-2xl">
+                <p class="text-xs font-semibold tracking-[0.2em] text-blue-200 uppercase">A little escape, a lasting memory</p>
+                <h1 class="mt-4 text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">Find your space to unwind.</h1>
+                <p class="mt-4 max-w-lg text-sm leading-7 text-blue-50/85">Welcome, {{ auth()->user()->name }}. Explore our rooms, cottages, and facilities, choose your dates, and make time for the people who matter.</p>
+                <a href="#explore-spaces" class="guest-hero-action">Explore rooms and facilities <x-icon name="arrow-right" /></a>
+            </div>
+            <div class="guest-welcome-note"><x-icon name="booking" /><span><strong class="text-base text-white">Plan your perfect stay</strong><br>Find a space, pick your dates, and book your getaway.</span></div>
+        </section>
+    @endif
+    <div class="welcome-row" id="explore-spaces">
         <div>
             <div class="eyebrow">The resort collection</div>
             <h1 class="page-title">Rooms and facilities</h1>
-            <div class="welcome-subtitle">{{ $canManageResources ? 'Manage your spaces, rates, and availability in one place.' : 'Browse rooms and facilities, check availability, and contact staff to reserve.' }}</div>
+            <div class="welcome-subtitle">{{ $canManageResources ? 'Manage your spaces, rates, and availability in one place.' : 'Discover your favorite spot. Choose your dates to see what is available.' }}</div>
         </div>
         @if ($canAddResources)
             <a href="{{ route('resources.create') }}" class="button button-dark"><x-icon name="plus" /> Add rooms</a>
         @endif
     </div>
-    <form method="GET" action="{{ route('resources.index') }}" class="panel mb-6">
+    <form method="GET" action="{{ route('resources.index') }}" class="panel guest-search-panel mb-6">
         <div class="grid items-end gap-4 sm:grid-cols-2 xl:grid-cols-3">
             <div class="form-group">
                 <label for="q">Find a space</label>
@@ -49,7 +60,7 @@
                 <input id="check_out" name="check_out" type="date" value="{{ request('check_out') }}" min="{{ request('check_in', today()->toDateString()) }}" class="input">
             </div>
             <div class="flex items-center gap-3">
-                <button type="submit" class="button button-dark"><x-icon name="search" /> Filter</button>
+                <button type="submit" class="button button-dark"><x-icon name="search" /> {{ auth()->user()->isUser() ? 'Find my stay' : 'Filter' }}</button>
                 @unless(auth()->user()->isOwner())
                     <a href="{{ route('resources.index') }}" class="text-xs font-semibold text-slate-500">Reset</a>
                 @endunless
@@ -57,7 +68,7 @@
         </div>
     </form>
     <div class="mb-4 flex items-center justify-between gap-3">
-        <h2 class="text-sm font-bold text-slate-700">Your spaces</h2>
+        <h2 class="text-sm font-bold text-slate-700">{{ auth()->user()->isUser() ? 'Discover your next stay' : 'Your spaces' }}</h2>
         <span class="text-xs text-slate-500">{{ $resources->total() }} {{ $resources->total() === 1 ? 'space' : 'spaces' }} found</span>
     </div>
     <div data-availability-list class="grid gap-5 md:grid-cols-2 2xl:grid-cols-3">
@@ -83,7 +94,7 @@
                     @endif
                     <div class="mt-auto flex flex-wrap gap-2">
                         @if (auth()->user()->isUser() && $resource->is_active && $resource->status === 'available')
-                            <a href="{{ route('customer.book', ['resource_id' => $resource->id]) }}" class="button button-secondary">Book now</a>
+                            <a href="{{ route('customer.book', ['resource_id' => $resource->id]) }}" class="button button-dark">Book now</a>
                         @endif
                         <a href="{{ route('resources.show', $resource) }}" class="button button-secondary">View details <x-icon name="arrow-right" /></a>
                         @if ($canManageResources)

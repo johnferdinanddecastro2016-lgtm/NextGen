@@ -70,7 +70,7 @@ class ResourceController extends Controller
             'capacity_unlimited' => ['sometimes', 'boolean'],
             'capacity' => ['required_unless:capacity_unlimited,1', 'nullable', 'integer', 'min:1'],
             'quantity' => ['sometimes', 'required_if:type,Cottage', 'integer', 'min:1', 'max:10000'],
-            'status' => ['required', 'in:available,maintenance,archived'],
+            'status' => ['required', 'in:available,maintenance'],
             'image' => ['nullable', 'image', 'max:2048'],
             'gallery' => ['nullable', 'array'],
             'gallery.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -84,7 +84,7 @@ class ResourceController extends Controller
             $validated['image'] = $request->file('image')->store('uploads/resources', 'public');
         }
 
-        $validated['is_active'] = $validated['status'] !== 'archived';
+        $validated['is_active'] = true;
 
         $resource = Resource::create($validated);
         $this->saveGallery($request, $resource);
@@ -128,7 +128,7 @@ class ResourceController extends Controller
             'capacity_unlimited' => ['sometimes', 'boolean'],
             'capacity' => ['required_unless:capacity_unlimited,1', 'nullable', 'integer', 'min:1'],
             'quantity' => ['sometimes', 'required_if:type,Cottage', 'integer', 'min:1', 'max:10000'],
-            'status' => ['required', 'in:available,maintenance,archived'],
+            'status' => ['required', 'in:available,maintenance'],
             'image' => ['nullable', 'image', 'max:2048'],
             'gallery' => ['nullable', 'array'],
             'gallery.*' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -145,7 +145,7 @@ class ResourceController extends Controller
             $validated['image'] = $request->file('image')->store('uploads/resources', 'public');
         }
 
-        $validated['is_active'] = $validated['status'] !== 'archived';
+        $validated['is_active'] = true;
 
         $resource->update($validated);
         $this->saveGallery($request, $resource);
@@ -198,17 +198,7 @@ class ResourceController extends Controller
                 throw ValidationException::withMessages(['resource' => 'Cannot remove this space: upcoming bookings exist. Cancel or complete them first.']);
             }
             if (Booking::where('resource_id', $resource->id)->exists()) {
-                $resource->update(['status' => 'archived', 'is_active' => false]);
-
-                Activity::create([
-                    'user_id' => Auth::id(),
-                    'type' => 'resource_archived',
-                    'description' => 'Archived resource '.$resource->name.' because it has bookings',
-                    'subject_type' => Resource::class,
-                    'subject_id' => $resource->id,
-                ]);
-
-                return back()->with('status', 'Resource has bookings and was archived instead of deleted.');
+                throw ValidationException::withMessages(['resource' => 'Cannot delete this space because it has booking history.']);
             }
 
             $resourceName = $resource->name;

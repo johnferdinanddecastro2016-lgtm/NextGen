@@ -75,7 +75,7 @@
                         </div>
                         <div class="form-group">
                             <label for="guest_phone">Contact number</label>
-                            <input id="guest_phone" name="guest_phone" type="tel" required value="{{ old('guest_phone', $guest?->phone ?? '') }}" autocomplete="tel" maxlength="255" class="input" placeholder="09XX XXX XXXX">
+                            <input id="guest_phone" name="guest_phone" type="tel" required value="{{ old('guest_phone', $guest?->phone ?? '') }}" autocomplete="tel" maxlength="11" inputmode="numeric" pattern="[0-9]{1,11}" class="input" placeholder="09XX XXX XXXX">
                             @error('guest_phone') <p class="text-xs text-red-700" role="alert">{{ $message }}</p> @enderror
                         </div>
                         <div class="form-group">

@@ -79,7 +79,7 @@ class BookingController extends Controller
             'units' => ['nullable', 'integer', 'min:1', 'max:10000'],
             'guest_name' => ['required', 'string', 'max:255'],
             'guest_email' => ['required', 'email', 'max:255'],
-            'guest_phone' => ['required', 'string', 'max:40'],
+            'guest_phone' => ['required', 'string', 'max:11', 'regex:/^[0-9]+$/'],
             'guest_address' => ['required', 'string', 'max:2000'],
             'payment_method' => ['required', 'in:cash,gcash,bank_transfer,card'],
             'guests' => ['required', 'integer', 'min:1', 'max:10000'],
@@ -135,7 +135,7 @@ class BookingController extends Controller
             'check_out' => ['required_with:check_in', 'date_format:Y-m-d', 'after_or_equal:check_in'],
             'guest_name' => ['sometimes', 'required', 'string', 'max:255'],
             'guest_email' => ['sometimes', 'required', 'email', 'max:255'],
-            'guest_phone' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'guest_phone' => ['sometimes', 'nullable', 'string', 'max:11', 'regex:/^[0-9]+$/'],
             'guest_address' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'cancellation_reason' => $request->user()->isUser()

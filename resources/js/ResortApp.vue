@@ -150,7 +150,7 @@ const options = (key) =>
                 : ["owner", "manager", "staff", "user"],
         status:
             modal.value === "resource"
-                ? ["available", "maintenance", "archived"]
+                ? ["available", "maintenance"]
                 : [
                       "pending",
                       "confirmed",
@@ -482,14 +482,14 @@ async function bookingStatus(row, status) {
 async function removeResource(row) {
     if (
         !window.confirm(
-            `Remove ${row.name}? Listings with booking history will be archived.`,
+            `Remove ${row.name}? Rooms with booking history cannot be deleted.`,
         )
     )
         return;
     await run(async () => {
         await api(`resources/${row.id}`, { method: "DELETE" });
         await load();
-        success.value = "Listing removed or archived.";
+        success.value = "Listing deleted.";
     });
 }
 async function findBooking() {

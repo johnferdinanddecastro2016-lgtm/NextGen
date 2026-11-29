@@ -40,7 +40,7 @@
                     @foreach (['name' => 'Full name', 'username' => 'Username', 'email' => 'Email address', 'phone' => 'Contact number'] as $field => $label)
                         <div class="form-group">
                             <label for="profile-{{ $field }}">{{ $label }}</label>
-                            <input id="profile-{{ $field }}" name="{{ $field }}" type="{{ $field === 'email' ? 'email' : ($field === 'phone' ? 'tel' : 'text') }}" value="{{ old($field, $user->{$field}) }}" class="input" maxlength="{{ $field === 'phone' ? 40 : 255 }}" autocomplete="{{ $field === 'phone' ? 'tel' : $field }}" @required($field !== 'phone')>
+                            <input id="profile-{{ $field }}" name="{{ $field }}" type="{{ $field === 'email' ? 'email' : ($field === 'phone' ? 'tel' : 'text') }}" value="{{ old($field, $user->{$field}) }}" class="input" maxlength="{{ $field === 'phone' ? 11 : 255 }}" autocomplete="{{ $field === 'phone' ? 'tel' : $field }}" @required($field !== 'phone')>
                             @error($field)<p class="text-xs text-red-700">{{ $message }}</p>@enderror
                         </div>
                     @endforeach

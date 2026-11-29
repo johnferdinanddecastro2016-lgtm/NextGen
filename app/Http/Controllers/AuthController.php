@@ -89,8 +89,9 @@ class AuthController extends Controller
     public function verifyOtp(Request $request, LoginOtp $otp): RedirectResponse|JsonResponse
     {
         $data = $request->validate(['code' => ['required', 'string', 'regex:/^[0-9]{6}$/']]);
+        $user = $otp->verify($request, $data['code']);
 
-        return $this->completeLogin($request, $otp->verify($request, $data['code']));
+        return $this->completeLogin($request, $user);
     }
 
     public function resendOtp(Request $request, LoginOtp $otp): RedirectResponse
@@ -121,16 +122,16 @@ class AuthController extends Controller
             return redirect()->route('staff.dashboard');
         }
         if ($user->isUser()) {
-            $intendedUrl = $request->session()->get('url.intended');
-            $intendedPath = is_string($intendedUrl) ? parse_url($intendedUrl, PHP_URL_PATH) : null;
-            if (is_string($intendedPath) && preg_match('#^/bookings/([0-9]+)(?:/|$)#', $intendedPath, $matches)) {
+            $intended = $request->session()->pull('url.intended');
+            $path = is_string($intended) ? parse_url($intended, PHP_URL_PATH) : null;
+            if (is_string($path) && preg_match('#^/bookings/([1-9][0-9]*)$#D', $path, $matches)) {
                 $booking = Booking::find((int) $matches[1]);
-                if (! $booking || ! $booking->belongsToCustomer($user)) {
-                    $request->session()->forget('url.intended');
+                if ($booking?->belongsToCustomer($user)) {
+                    return redirect()->route('bookings.show', $booking);
                 }
             }
 
-            return redirect()->intended(route('customer.book'));
+            return redirect()->route('resources.index');
         }
 
         return redirect()->intended($this->dashboardRouteFor($user->role));

@@ -50,9 +50,10 @@ class BookingStatusNotification extends Notification implements ShouldBeEncrypte
             ->line('Check-out: '.$this->checkOut)
             ->line('Please contact the resort if you need assistance.');
 
-        $reservationUrl = $booking?->notificationCustomer()
-            ? route('bookings.show', $booking)
-            : route('customer.reservation');
+        $reservationPath = $booking?->notificationCustomer()
+            ? route('bookings.show', $booking, false)
+            : route('customer.reservation', [], false);
+        $reservationUrl = rtrim((string) config('app.url'), '/').$reservationPath;
         if ($booking) {
             $message->line('Booking reference: '.$booking->reference)
                 ->action('Open your reservation', $reservationUrl);

@@ -61,7 +61,7 @@ class ResortApiController extends Controller
             'max_price' => ['nullable', 'numeric', 'min:0'], 'type' => ['nullable', 'in:Room,Cottage,Function Hall,Pool'],
             'q' => ['nullable', 'string', 'max:255'],
         ]);
-        $query = Resource::with('images');
+        $query = Resource::with('images')->where('status', '!=', 'archived');
         if (! $request->user() || $request->user()->isUser() || ! $request->boolean('all')) {
             $query->where('is_active', true)->whereNotIn('status', ['maintenance', 'archived']);
         }
@@ -95,7 +95,7 @@ class ResortApiController extends Controller
             'quantity' => ['sometimes', 'required_if:type,Cottage', 'integer', 'min:1', 'max:10000'],
             'rate' => ['required', 'numeric', 'between:0,9999999.99', 'decimal:0,2'],
             'amenities' => ['nullable', 'array', 'max:50'], 'amenities.*' => ['string', 'max:150'],
-            'status' => ['required', 'in:available,maintenance,archived'],
+            'status' => ['required', 'in:available,maintenance'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'gallery' => ['nullable', 'array'],
             'gallery.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
@@ -103,7 +103,7 @@ class ResortApiController extends Controller
         if ($request->hasFile('image')) {
             $data['image'] = $request->file('image')->store('uploads/resources', 'public');
         }
-        $data['is_active'] = $data['status'] !== 'archived';
+        $data['is_active'] = true;
         $data['quantity'] = $data['type'] === 'Cottage' ? (int) ($data['quantity'] ?? 1) : 1;
         unset($data['gallery']);
         $resource = DB::transaction(function () use ($resource, $data, $request): Resource {
@@ -133,15 +133,14 @@ class ResortApiController extends Controller
             if ($resource->bookings()->whereIn('status', ['pending', 'confirmed', 'checked-in'])->whereDate('check_out', '>=', today())->exists()) {
                 throw ValidationException::withMessages(['resource' => 'Cannot remove this space: upcoming bookings exist. Cancel or complete them first.']);
             }
-            $this->audit($request, 'resource_removed', $resource);
             if ($resource->bookings()->exists()) {
-                $resource->update(['is_active' => false, 'status' => 'archived']);
-            } else {
-                $resource->delete();
+                throw ValidationException::withMessages(['resource' => 'Cannot delete this space because it has booking history.']);
             }
+            $this->audit($request, 'resource_removed', $resource);
+            $resource->delete();
         });
 
-        return response()->json(['message' => 'Listing removed or safely archived when booking records exist.']);
+        return response()->json(['message' => 'Listing deleted successfully.']);
     }
 
     public function deleteImage(Resource $resource, ResourceImage $image): JsonResponse
@@ -165,7 +164,7 @@ class ResortApiController extends Controller
     public function saveCustomer(Request $request, ?Customer $customer = null): JsonResponse
     {
         $data = $request->validate(['name' => ['required', 'string', 'max:255'], 'email' => ['required', 'email', 'max:255'],
-            'phone' => ['required', 'string', 'max:40'], 'address' => ['nullable', 'string', 'max:2000']]);
+            'phone' => ['required', 'string', 'max:11', 'regex:/^[0-9]+$/'], 'address' => ['nullable', 'string', 'max:2000']]);
         $customer ? $customer->update($data) : $customer = Customer::create($data);
         $this->audit($request, 'customer_saved', $customer);
 
@@ -217,7 +216,7 @@ class ResortApiController extends Controller
             'units' => ['sometimes', 'required', 'integer', 'min:1', 'max:10000'],
             'guest_name' => ['sometimes', 'required', 'string', 'max:255'],
             'guest_email' => ['sometimes', 'required', 'email', 'max:255'],
-            'guest_phone' => ['sometimes', 'required', 'string', 'max:40'],
+            'guest_phone' => ['sometimes', 'required', 'string', 'max:11', 'regex:/^[0-9]+$/'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'cancellation_reason' => ['required_if:status,cancelled', 'nullable', 'string', 'max:2000'],
         ]);
@@ -433,7 +432,7 @@ class ResortApiController extends Controller
     {
         $data = $request->validate([
             'resort_name' => ['required', 'string', 'max:255'], 'introduction' => ['required', 'string', 'max:5000'],
-            'contact_email' => ['nullable', 'email', 'max:255'], 'contact_phone' => ['nullable', 'string', 'max:40'],
+            'contact_email' => ['nullable', 'email', 'max:255'], 'contact_phone' => ['nullable', 'string', 'max:11', 'regex:/^[0-9]+$/'],
             'address' => ['nullable', 'string', 'max:2000'],
             'check_in_time' => ['required', 'date_format:H:i'], 'check_out_time' => ['required', 'date_format:H:i'],
             'cancellation_notice_hours' => ['required', 'integer', 'between:0,8760'], 'reschedule_notice_hours' => ['required', 'integer', 'between:0,8760'],

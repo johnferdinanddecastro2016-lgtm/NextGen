@@ -1,0 +1,17 @@
+.git
+.env*
+.codex
+.claude
+.agents
+node_modules
+vendor
+storage
+bootstrap/cache/*
+public/build
+public/hot
+public/storage
+tests
+*.log
+*.sqlite*
+*.key
+*.crt

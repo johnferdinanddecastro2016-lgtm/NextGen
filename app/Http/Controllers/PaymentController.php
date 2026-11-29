@@ -126,13 +126,10 @@ class PaymentController extends Controller
     {
         abort_unless($booking->belongsToCustomer($request->user()), 404);
         $onlineCheckout = $checkout->isConfigured();
-        if (is_string($request->input('reference'))) {
-            $request->merge(['reference' => strtoupper(preg_replace('/[\s-]+/', '', trim($request->input('reference'))))]);
-        }
         $data = $request->validate([
             'method' => ['bail', 'required', 'string', 'in:cash,gcash,bank_transfer', Rule::in([$booking->payment_method])],
             'amount' => ['exclude_if:method,cash', 'required', 'numeric', 'gt:0', 'decimal:0,2'],
-            'reference' => ['bail', 'exclude_if:method,cash', Rule::requiredIf(fn (): bool => ! $onlineCheckout), 'nullable', 'string', 'max:120', 'regex:/^[A-Z0-9\- ]+$/', Rule::unique('payments')->where('method', is_string($request->input('method')) ? $request->input('method') : '')],
+            'reference' => ['bail', 'exclude_if:method,cash', Rule::requiredIf(fn (): bool => ! $onlineCheckout), 'nullable', 'string', 'max:120', 'regex:/^[0-9]+$/', Rule::unique('payments')->where('method', is_string($request->input('method')) ? $request->input('method') : '')],
             'receipt' => ['exclude_if:method,cash', Rule::requiredIf(fn (): bool => ! $onlineCheckout), 'nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:5120'],
         ]);
         $receiptPath = null;

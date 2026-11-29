@@ -140,7 +140,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'alpha_dash:ascii', 'max:255', Rule::unique('users')->ignore($user)],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user)],
-            'phone' => ['nullable', 'string', 'max:255'], 'address' => ['nullable', 'string', 'max:2000'],
+            'phone' => ['nullable', 'string', 'max:11', 'regex:/^[0-9]+$/'], 'address' => ['nullable', 'string', 'max:2000'],
             'password' => [$user ? 'nullable' : 'required', 'string', 'min:12', 'confirmed'],
             'role' => ['required', 'in:owner,manager,staff,user'],
         ];

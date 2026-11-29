@@ -28,7 +28,7 @@ class FullTransferPaymentTest extends TestCase
 
         $this->actingAs($customer)->withSession(['_old_input' => ['amount' => 1]])->get(route('bookings.show', $booking))
             ->assertOk()->assertSee('Full payment amount (PHP)')->assertSee('value="4500.00" readonly required', false);
-        $this->post(route('payments.submit', $booking), ['method' => $method, 'amount' => 4500, 'reference' => 'FULL123', 'receipt' => UploadedFile::fake()->image('receipt.jpg')])->assertSessionHasNoErrors()->assertRedirectToRoute('bookings.show', $booking);
+        $this->post(route('payments.submit', $booking), ['method' => $method, 'amount' => 4500, 'reference' => '1234567890123', 'receipt' => UploadedFile::fake()->image('receipt.jpg')])->assertSessionHasNoErrors()->assertRedirectToRoute('bookings.show', $booking);
 
         $this->assertDatabaseHas('payments', ['booking_id' => $booking->id, 'amount' => 4500, 'method' => $method, 'status' => 'pending']);
         $this->assertSame(500.0, (float) $booking->payments()->where('status', 'paid')->sum('amount'));
@@ -45,7 +45,7 @@ class FullTransferPaymentTest extends TestCase
         $customer = User::factory()->create(['role' => 'user']);
         $booking = Booking::factory()->create(['customer_user_id' => $customer->id, 'status' => 'confirmed', 'payment_method' => $method, 'total_amount' => 5000]);
 
-        $this->actingAs($customer)->postJson(route('payments.submit', $booking), ['method' => $method, 'amount' => $amount, 'reference' => 'TAMPERED123', 'receipt' => UploadedFile::fake()->image('receipt.jpg')])->assertUnprocessable()->assertJsonValidationErrors('amount');
+        $this->actingAs($customer)->postJson(route('payments.submit', $booking), ['method' => $method, 'amount' => $amount, 'reference' => '9876543210123', 'receipt' => UploadedFile::fake()->image('receipt.jpg')])->assertUnprocessable()->assertJsonValidationErrors('amount');
 
         $this->assertDatabaseCount('payments', 0);
         Storage::disk('local')->assertDirectoryEmpty('/');

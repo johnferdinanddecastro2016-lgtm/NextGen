@@ -42,7 +42,7 @@ class CustomerPaymentTest extends TestCase
         $this->assertSame('pending', $payment->status);
         $this->assertNull($payment->paid_at);
         $this->assertNull($payment->reviewed_by);
-        $this->assertSame('TESTREF123', $payment->reference);
+        $this->assertSame('1234567890123', $payment->reference);
         $this->assertSame($user->id, $payment->submitted_by);
         Storage::disk('local')->assertExists($payment->receipt_path);
         $this->get(route('payments.receipt', $payment))->assertOk()->assertDownload();
@@ -103,7 +103,7 @@ class CustomerPaymentTest extends TestCase
 
         $this->actingAs($user)->post(route('payments.submit', $booking), $data)->assertRedirectToRoute('bookings.show', $booking);
         $this->post(route('payments.submit', $booking), $this->transferData('gcash'))->assertSessionHasErrors('reference');
-        $this->post(route('payments.submit', $booking), array_replace($this->transferData('gcash'), ['reference' => 'NEW-REF', 'amount' => 501]))->assertSessionHasErrors('amount');
+        $this->post(route('payments.submit', $booking), array_replace($this->transferData('gcash'), ['reference' => '9876543210123', 'amount' => 501]))->assertSessionHasErrors('amount');
 
         $this->assertDatabaseCount('payments', 1);
         $this->assertCount(1, Storage::disk('local')->allFiles('payment-receipts'));
@@ -169,6 +169,6 @@ class CustomerPaymentTest extends TestCase
     /** @return array{method: string, amount: int, reference: string, receipt: UploadedFile} */
     private function transferData(string $method): array
     {
-        return ['method' => $method, 'amount' => 500, 'reference' => 'test-ref-123', 'receipt' => UploadedFile::fake()->image('receipt.jpg')];
+        return ['method' => $method, 'amount' => 500, 'reference' => '1234567890123', 'receipt' => UploadedFile::fake()->image('receipt.jpg')];
     }
 }

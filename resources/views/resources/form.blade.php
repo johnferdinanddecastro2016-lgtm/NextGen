@@ -49,7 +49,7 @@
             <div class="form-group mt-5">
                 <label for="status">Availability *</label>
                 <select id="status" name="status" required class="select">
-                    @foreach(['available','maintenance','archived'] as $status)
+                    @foreach(['available','maintenance'] as $status)
                         <option value="{{ $status }}" @selected(old('status', $resource?->status ?? 'available') === $status)>{{ ucfirst($status) }}</option>
                     @endforeach
                 </select>

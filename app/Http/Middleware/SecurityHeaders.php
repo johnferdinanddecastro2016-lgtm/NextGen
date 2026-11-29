@@ -20,7 +20,7 @@ class SecurityHeaders
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-        if ($request->user() || $request->is('reservation*', 'login', 'sign-up', 'forgot-password', 'reset-password/*')) {
+        if ($request->user() || $request->is('/', 'reservation*', 'login', 'login/*', 'sign-up', 'forgot-password', 'reset-password/*')) {
             $response->headers->set('Cache-Control', 'private, no-store');
         }
         if (app()->isProduction() && $request->isSecure()) {

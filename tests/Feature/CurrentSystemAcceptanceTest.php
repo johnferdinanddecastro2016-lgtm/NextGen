@@ -52,11 +52,16 @@ class CurrentSystemAcceptanceTest extends TestCase
         $this->get(route('login.otp'))->assertOk()->assertSee('Verify and sign in');
     }
 
-    public function test_correct_otp_verifies_email_and_logs_customer_in(): void
+    #[TestWith([null])]
+    #[TestWith(['customer.notifications'])]
+    public function test_correct_otp_verifies_email_and_opens_rooms_and_facilities(?string $intendedRoute): void
     {
         $user = $this->prepareOtp();
+        if ($intendedRoute !== null) {
+            $this->withSession(['url.intended' => route($intendedRoute)]);
+        }
         $this->post(route('login.submit'), ['login' => $user->email, 'password' => 'password']);
-        $this->post(route('login.otp.verify'), ['code' => $this->otpCode()])->assertRedirectToRoute('customer.book');
+        $this->post(route('login.otp.verify'), ['code' => $this->otpCode()])->assertRedirectToRoute('resources.index')->assertSessionMissing('url.intended');
         $this->assertAuthenticatedAs($user);
         $this->assertNotNull($user->fresh()->email_verified_at);
     }
@@ -139,7 +144,7 @@ class CurrentSystemAcceptanceTest extends TestCase
     {
         $user = $this->prepareOtp();
         $this->withSession(['url.intended' => route('bookings.show', 999999)])->post(route('login.submit'), ['login' => $user->email, 'password' => 'password']);
-        $this->post(route('login.otp.verify'), ['code' => $this->otpCode()])->assertRedirectToRoute('customer.book');
+        $this->post(route('login.otp.verify'), ['code' => $this->otpCode()])->assertRedirectToRoute('resources.index');
     }
 
     #[TestWith(['owner'])]

@@ -35,7 +35,7 @@
 @if(in_array($field, ['introduction','address','booking_terms','cancellation_policy','rescheduling_policy','privacy_notice'], true))
 <textarea id="setting-{{ $field }}" name="{{ $field }}" rows="3" required class="textarea">{{ old($field, $settings[$field]) }}</textarea>
 @else
-<input id="setting-{{ $field }}" name="{{ $field }}" type="{{ str_contains($field, 'hours') ? 'number' : (str_contains($field, 'time') ? 'time' : ($field === 'contact_email' ? 'email' : 'text')) }}" value="{{ old($field, $settings[$field]) }}" @if(str_contains($field, 'hours')) min="0" max="8760" @endif required class="input">
+<input id="setting-{{ $field }}" name="{{ $field }}" @if($field === 'contact_phone') maxlength="11" inputmode="numeric" pattern="[0-9]{1,11}" @endif type="{{ str_contains($field, 'hours') ? 'number' : (str_contains($field, 'time') ? 'time' : ($field === 'contact_email' ? 'email' : 'text')) }}" value="{{ old($field, $settings[$field]) }}" @if(str_contains($field, 'hours')) min="0" max="8760" @endif required class="input">
 @endif
 @error($field)<p class="text-xs text-red-700">{{ $message }}</p>@enderror</div>
 @endforeach

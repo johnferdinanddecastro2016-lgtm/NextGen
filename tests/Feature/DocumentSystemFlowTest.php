@@ -187,11 +187,11 @@ class DocumentSystemFlowTest extends TestCase
         $other = User::factory()->create(['role' => 'user']);
         $booking = Booking::factory()->create(['created_by' => $staff->id, 'customer_user_id' => $customer->id, 'status' => 'pending', 'payment_method' => 'gcash']);
 
-        $this->actingAs($customer)->post(route('payments.submit', $booking), ['method' => 'gcash', 'amount' => 1000, 'reference' => 'CUSTOMER123', 'receipt' => UploadedFile::fake()->image('proof.jpg')])->assertSessionHasErrors('method');
+        $this->actingAs($customer)->post(route('payments.submit', $booking), ['method' => 'gcash', 'amount' => 1000, 'reference' => '1234567890123', 'receipt' => UploadedFile::fake()->image('proof.jpg')])->assertSessionHasErrors('method');
         $this->assertDatabaseCount('payments', 0);
         Storage::disk('local')->assertDirectoryEmpty('payment-receipts');
         $this->actingAs($staff)->put(route('bookings.update', $booking), ['status' => 'confirmed'])->assertSessionHasNoErrors();
-        $this->actingAs($customer)->post(route('payments.submit', $booking), ['method' => 'gcash', 'amount' => 5000, 'reference' => 'CUSTOMER123', 'receipt' => UploadedFile::fake()->image('proof.jpg')])->assertSessionHasNoErrors();
+        $this->actingAs($customer)->post(route('payments.submit', $booking), ['method' => 'gcash', 'amount' => 5000, 'reference' => '1234567890123', 'receipt' => UploadedFile::fake()->image('proof.jpg')])->assertSessionHasNoErrors();
 
         $payment = Payment::sole();
         $this->assertSame('pending', $payment->status);

@@ -21,7 +21,7 @@ class ResortSettingsController extends Controller
     {
         $data = $request->validate([
             'resort_name' => ['required', 'string', 'max:255'], 'introduction' => ['required', 'string', 'max:5000'],
-            'contact_phone' => ['required', 'string', 'max:40'], 'contact_email' => ['required', 'email', 'max:255'], 'address' => ['required', 'string', 'max:2000'],
+            'contact_phone' => ['required', 'string', 'max:11', 'regex:/^[0-9]+$/'], 'contact_email' => ['required', 'email', 'max:255'], 'address' => ['required', 'string', 'max:2000'],
             'check_in_time' => ['required', 'date_format:H:i'], 'check_out_time' => ['required', 'date_format:H:i'],
             'cancellation_notice_hours' => ['required', 'integer', 'between:0,8760'], 'reschedule_notice_hours' => ['required', 'integer', 'between:0,8760'],
             'booking_terms' => ['required', 'string', 'max:10000'], 'cancellation_policy' => ['required', 'string', 'max:10000'],

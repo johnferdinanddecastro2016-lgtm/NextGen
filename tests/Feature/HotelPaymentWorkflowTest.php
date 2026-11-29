@@ -88,11 +88,11 @@ class HotelPaymentWorkflowTest extends TestCase
         $staff = User::factory()->create(['role' => 'staff']);
         $this->submitProof($booking, $this->proof($booking))->assertRedirectToRoute('bookings.show', $booking);
         $payment = Payment::sole();
-        $this->submitProof($booking, array_replace($this->proof($booking), ['reference' => 'OTHER123']))->assertUnprocessable()->assertJsonValidationErrors('amount');
+        $this->submitProof($booking, array_replace($this->proof($booking), ['reference' => '9876543210123']))->assertUnprocessable()->assertJsonValidationErrors('amount');
 
         $this->actingAs($staff)->patchJson('/api/v1/payments/'.$payment->id, ['status' => 'failed', 'review_notes' => 'Transfer not found'])->assertOk();
         $this->postJson('/api/v1/lookup', $this->credentials($booking))->assertOk()->assertJsonPath('pending_amount', 0)->assertJsonPath('payments.0.review_notes', 'Transfer not found');
-        $this->submitProof($booking, array_replace($this->proof($booking), ['reference' => 'NEW123']))->assertRedirectToRoute('bookings.show', $booking);
+        $this->submitProof($booking, array_replace($this->proof($booking), ['reference' => '9876543210124']))->assertRedirectToRoute('bookings.show', $booking);
 
         $this->assertDatabaseCount('payments', 2);
     }
@@ -103,9 +103,9 @@ class HotelPaymentWorkflowTest extends TestCase
         $this->configureAccounts();
         $first = $this->booking('confirmed');
         $second = $this->booking('confirmed');
-        $this->submitProof($first, array_replace($this->proof($first), ['reference' => 'abc-123']))->assertRedirectToRoute('bookings.show', $first);
+        $this->submitProof($first, array_replace($this->proof($first), ['reference' => '1234567890125']))->assertRedirectToRoute('bookings.show', $first);
 
-        $this->submitProof($second, array_replace($this->proof($second), ['reference' => 'ABC 123']))->assertUnprocessable()->assertJsonValidationErrors('reference');
+        $this->submitProof($second, array_replace($this->proof($second), ['reference' => '1234567890125']))->assertUnprocessable()->assertJsonValidationErrors('reference');
 
         $this->assertDatabaseCount('payments', 1);
     }
@@ -196,6 +196,6 @@ class HotelPaymentWorkflowTest extends TestCase
     /** @return array<string, mixed> */
     private function proof(Booking $booking, string $method = 'gcash'): array
     {
-        return $this->credentials($booking) + ['method' => $method, 'amount' => 1000, 'reference' => 'TRANSFER123', 'receipt' => UploadedFile::fake()->create('receipt.pdf', 10, 'application/pdf')];
+        return array_replace($this->credentials($booking), ['method' => $method, 'amount' => 1000, 'reference' => '1234567890123', 'receipt' => UploadedFile::fake()->create('receipt.pdf', 10, 'application/pdf')]);
     }
 }

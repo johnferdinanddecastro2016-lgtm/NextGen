@@ -59,13 +59,13 @@ class ResourceDeletionTest extends TestCase
 
         $this->actingAs($staff);
         if ($api) {
-            $this->deleteJson('/api/v1/resources/'.$resource->id)->assertOk();
+            $this->deleteJson('/api/v1/resources/'.$resource->id)->assertUnprocessable()->assertJsonValidationErrors('resource');
         } else {
             $this->from(route('resources.index'))->delete(route('resources.destroy', $resource))
-                ->assertRedirectToRoute('resources.index')->assertSessionHas('status');
+                ->assertRedirectToRoute('resources.index')->assertSessionHasErrors('resource');
         }
 
-        $this->assertDatabaseHas('resources', ['id' => $resource->id, 'is_active' => false, 'status' => 'archived']);
+        $this->assertDatabaseHas('resources', ['id' => $resource->id, 'is_active' => true, 'status' => $resource->status]);
         $this->assertModelExists($booking);
     }
 

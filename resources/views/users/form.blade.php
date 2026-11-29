@@ -8,7 +8,7 @@
         @foreach($staffOnly && !$editing ? ['username' => 'Username', 'email' => 'Email address'] : ['name' => 'Full name', 'username' => 'Username', 'email' => 'Email address', 'phone' => 'Contact number', 'address' => 'Address'] as $field => $label)
             <div class="form-group">
                 <label for="{{ $field }}">{{ $label }}</label>
-                <input id="{{ $field }}" name="{{ $field }}" type="{{ $field === 'email' ? 'email' : 'text' }}" value="{{ old($field, $user?->{$field} ?? '') }}" maxlength="{{ $field === 'address' ? 2000 : 255 }}" class="input" @required(in_array($field, ['name', 'username', 'email'], true))>
+                <input id="{{ $field }}" name="{{ $field }}" type="{{ $field === 'email' ? 'email' : 'text' }}" value="{{ old($field, $user?->{$field} ?? '') }}" maxlength="{{ $field === 'address' ? 2000 : ($field === 'phone' ? 11 : 255) }}" class="input" @required(in_array($field, ['name', 'username', 'email'], true))>
                 @error($field)<p class="text-xs text-red-700">{{ $message }}</p>@enderror
             </div>
         @endforeach

@@ -15,7 +15,7 @@ class RoomBookingTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    #[TestWith(['user', 'customer.book'])]
+    #[TestWith(['user', 'resources.index'])]
     #[TestWith(['staff', 'staff.dashboard'])]
     #[TestWith(['owner', 'owner.dashboard'])]
     public function test_login_opens_the_correct_role_home(string $role, string $route): void

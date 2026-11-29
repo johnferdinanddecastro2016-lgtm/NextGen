@@ -1,0 +1,50 @@
+[
+    {
+        "name": "1",
+        "type": "Cottage",
+        "rate": "300.00",
+        "capacity": 5,
+        "quantity": 3,
+        "description": "dasdasdas",
+        "amenities": null,
+        "image": "facilities/cottage.jpg",
+        "status": "booked",
+        "is_active": true
+    },
+    {
+        "name": "2",
+        "type": "Room",
+        "rate": "200.00",
+        "capacity": 6,
+        "quantity": 1,
+        "description": "dasdas",
+        "amenities": null,
+        "image": "facilities/room.jpg",
+        "status": "booked",
+        "is_active": true
+    },
+    {
+        "name": "3",
+        "type": "Function Hall",
+        "rate": "200.00",
+        "capacity": null,
+        "quantity": 1,
+        "description": "dfsfsd",
+        "amenities": null,
+        "image": "facilities/function-hall.jpg",
+        "status": "archived",
+        "is_active": false
+    },
+    {
+        "name": "4",
+        "type": "Pool",
+        "rate": "300.00",
+        "capacity": null,
+        "quantity": 1,
+        "description": "kahit sino pwede maligo",
+        "amenities": null,
+        "image": "facilities/pool.jpg",
+        "status": "booked",
+        "is_active": true
+    }
+]

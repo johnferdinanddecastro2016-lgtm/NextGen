@@ -28,7 +28,7 @@ class ProfileController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'alpha_dash:ascii', 'max:255', Rule::unique('users')->ignore($user)],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user)],
-            'phone' => ['nullable', 'string', 'max:40'],
+            'phone' => ['nullable', 'string', 'max:11', 'regex:/^[0-9]+$/'],
             'address' => ['nullable', 'string', 'max:2000'],
             'current_password' => [Rule::requiredIf($request->input('email') !== $user->email || $request->input('username') !== $user->username), 'nullable', 'current_password'],
         ]);

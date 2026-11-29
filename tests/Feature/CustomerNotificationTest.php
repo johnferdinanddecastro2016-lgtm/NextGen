@@ -44,7 +44,7 @@ class CustomerNotificationTest extends TestCase
         $this->patch(route('customer.notifications.read', $notice))->assertRedirect(route('bookings.show', $booking).'#booking-payment');
         $this->assertTrue($notice->fresh()->is_read);
         $this->get(route('bookings.show', $booking))->assertOk()->assertSee('Please pay using '.$label)->assertSee('Pay for your reservation');
-        $this->post(route('payments.submit', $booking), ['method' => $method, 'amount' => 1300, 'reference' => 'CONFIRMED123', 'receipt' => UploadedFile::fake()->create('receipt.pdf', 10, 'application/pdf')])->assertSessionHasNoErrors();
+        $this->post(route('payments.submit', $booking), ['method' => $method, 'amount' => 1300, 'reference' => '1234567890123', 'receipt' => UploadedFile::fake()->create('receipt.pdf', 10, 'application/pdf')])->assertSessionHasNoErrors();
         $payment = Payment::where('status', 'pending')->sole();
         $this->assertSame('pending', $payment->status);
         Storage::disk('local')->assertExists($payment->receipt_path);

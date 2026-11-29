@@ -47,7 +47,7 @@ class GuestController extends Controller
     /** @return array<string, string> */
     private function validated(Request $request): array
     {
-        return $request->validate(['name' => ['required', 'string', 'max:255'], 'email' => ['required', 'email', 'max:255'], 'phone' => ['required', 'string', 'max:40'], 'address' => ['required', 'string', 'max:2000']]);
+        return $request->validate(['name' => ['required', 'string', 'max:255'], 'email' => ['required', 'email', 'max:255'], 'phone' => ['required', 'string', 'max:11', 'regex:/^[0-9]+$/'], 'address' => ['required', 'string', 'max:2000']]);
     }
 
     private function record(Request $request, Customer $customer, string $event): void
