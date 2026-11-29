@@ -18,7 +18,7 @@ class ProfileController extends Controller
 {
     public function edit(Request $request): View
     {
-        return view('profile.edit', ['user' => $request->user()]);
+        return view($request->user()->isOwner() ? 'profile.account' : 'profile.edit', ['user' => $request->user()]);
     }
 
     public function update(Request $request): RedirectResponse
@@ -42,6 +42,26 @@ class ProfileController extends Controller
         return to_route('profile.edit')->with('status', 'Your profile has been updated.');
     }
 
+    public function updateEmail(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $data = $request->validateWithBag('emailUpdate', [
+            'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user)],
+            'current_password' => ['required', 'current_password'],
+        ]);
+        DB::transaction(function () use ($request, $user, $data): void {
+            $user->forceFill(['email' => $data['email'], 'remember_token' => Str::random(60)]);
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+            }
+            $user->save();
+            DB::table('sessions')->where('user_id', $user->id)->where('id', '!=', $request->session()->getId())->delete();
+        });
+        $request->session()->regenerate();
+
+        return to_route('account.edit')->with('status', 'Your sign-in email has been changed. Use your new email the next time you log in.');
+    }
+
     public function updatePassword(Request $request): RedirectResponse
     {
         $data = $request->validateWithBag('passwordUpdate', [
@@ -54,7 +74,7 @@ class ProfileController extends Controller
         });
         $request->session()->regenerate();
 
-        return to_route('profile.edit')->with('status', 'Your password has been changed.');
+        return to_route($request->user()->isOwner() ? 'account.edit' : 'profile.edit')->with('status', 'Your password has been changed.');
     }
 
     public function updatePhoto(Request $request): RedirectResponse

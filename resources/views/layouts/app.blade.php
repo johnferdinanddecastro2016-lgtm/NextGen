@@ -48,6 +48,7 @@
                             $navItems[] = ['label' => 'Notifications', 'route' => 'notifications.index', 'icon' => 'activity'];
                             $navItems[] = ['label' => 'GCash & Bank Settings', 'route' => 'settings.gcash', 'icon' => 'payment', 'active' => ['settings.gcash', 'settings.gcash.*', 'settings.bank.*']];
                             $navItems[] = ['label' => 'Resort settings', 'route' => 'settings.resort', 'icon' => 'resource', 'active' => ['settings.resort', 'settings.resort.*']];
+                            $navItems[] = ['label' => 'Account settings', 'route' => 'account.edit', 'icon' => 'user', 'active' => ['account.*']];
                         }
                         if (in_array($role, ['owner', 'manager'], true)) {
                             $navItems[] = ['label' => 'Users', 'route' => 'users.index', 'icon' => 'users'];
@@ -139,6 +140,9 @@
                                     </div>
                                 </div>
                                 <div class="profile-menu-body">
+                                    @if(auth()->user()->isOwner())
+                                        <a href="{{ route('account.edit') }}" class="profile-menu-item">Account settings</a>
+                                    @endif
                                     @if(auth()->user()->isUser())
                                         <a href="{{ route('profile.edit') }}" class="profile-menu-item">My Profile</a>
                                     @endif

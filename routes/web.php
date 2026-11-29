@@ -43,6 +43,11 @@ Route::post('/reservation/change', [CustomerController::class, 'change'])->middl
 Route::get('/customer/{resource}', [CustomerController::class, 'show'])->name('customer.resource');
 
 Route::middleware('auth')->group(function () {
+    Route::middleware('role:owner')->group(function () {
+        Route::get('/account-settings', [ProfileController::class, 'edit'])->name('account.edit');
+        Route::put('/account-settings/email', [ProfileController::class, 'updateEmail'])->middleware('throttle:6,1')->name('account.email');
+        Route::put('/account-settings/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('account.password');
+    });
     Route::get('/home', [ResourceController::class, 'index'])->name('home');
     Route::get('/settings/resort', [ResortSettingsController::class, 'edit'])->middleware('role:owner')->name('settings.resort');
     Route::put('/settings/resort', [ResortSettingsController::class, 'update'])->middleware('role:owner')->name('settings.resort.update');
