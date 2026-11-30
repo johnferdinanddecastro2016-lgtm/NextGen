@@ -37,6 +37,10 @@ return [
 
     'mailers' => [
 
+        'emailjs' => [
+            'transport' => 'emailjs',
+        ],
+
         'brevo' => [
             'transport' => 'brevo',
         ],

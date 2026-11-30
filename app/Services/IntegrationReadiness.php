@@ -80,6 +80,7 @@ class IntegrationReadiness
         $mailer = config('mail.mailers.'.config('mail.default'), []);
 
         return match ($mailer['transport'] ?? null) {
+            'emailjs' => filled(config('services.emailjs.service_id')) && filled(config('services.emailjs.template_id')) && filled(config('services.emailjs.public_key')),
             'brevo' => filled(config('services.brevo.key')),
             'smtp' => filled($mailer['host'] ?? null) && filled($mailer['username'] ?? null) && filled($mailer['password'] ?? null),
             'sendmail' => filled($mailer['path'] ?? null) && is_executable(strtok($mailer['path'], ' ')),

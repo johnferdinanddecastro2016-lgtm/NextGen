@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\BookingStatusNotification;
 use App\Models\NotificationDelivery;
 use App\Services\BrevoTransport;
+use App\Services\EmailJsTransport;
 use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Auth;
@@ -32,6 +33,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Mail::extend('brevo', fn (array $config): BrevoTransport => new BrevoTransport((string) config('services.brevo.key')));
+        Mail::extend('emailjs', fn (array $config): EmailJsTransport => new EmailJsTransport(
+            (string) config('services.emailjs.service_id'),
+            (string) config('services.emailjs.template_id'),
+            (string) config('services.emailjs.public_key'),
+            (string) config('services.emailjs.private_key'),
+        ));
 
         DB::prohibitDestructiveCommands(app()->isProduction());
         Queue::looping(function (): void {
