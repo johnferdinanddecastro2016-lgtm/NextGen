@@ -58,7 +58,21 @@ class EmailJsTransport extends AbstractTransport
         }
 
         if ($response->status() !== 200 || trim($response->body(), " \n\r\t\"") !== 'OK') {
-            throw new TransportException('EmailJS did not accept the email (HTTP '.$response->status().'). Check the service, template, API keys, non-browser API setting, and sending quota.');
+            $body = strtolower($response->body());
+            $reason = match (true) {
+                str_contains($body, 'no private key') => 'private_key_missing',
+                str_contains($body, 'private key') => 'private_key_rejected',
+                str_contains($body, 'non-browser') => 'non_browser_api_disabled',
+                str_contains($body, 'public key'), str_contains($body, 'user id') => 'public_key_rejected',
+                str_contains($body, 'origin'), str_contains($body, 'whitelist'), str_contains($body, 'allowlist') => 'origin_restricted',
+                str_contains($body, 'template') => 'template_rejected',
+                str_contains($body, 'service') => 'service_rejected',
+                str_contains($body, 'quota'), str_contains($body, 'limit') => 'sending_limit',
+                default => 'provider_rejected',
+            };
+            $privateKeyConfigured = filled($this->privateKey) ? 'yes' : 'no';
+
+            throw new TransportException('EmailJS did not accept the email (HTTP '.$response->status().'; reason='.$reason.'; private_key_configured='.$privateKeyConfigured.').');
         }
     }
 

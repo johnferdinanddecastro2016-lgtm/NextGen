@@ -6,12 +6,34 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
 use PHPUnit\Framework\Attributes\TestWith;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 class EmailJsOtpTest extends TestCase
 {
     use LazilyRefreshDatabase;
+
+    #[TestWith(['API access in strict mode, but no Private Key was provided', 'private_key_missing'])]
+    #[TestWith(['Private Key is invalid: secret-value-must-not-be-logged', 'private_key_rejected'])]
+    #[TestWith(['API requests are disabled for non-browser applications', 'non_browser_api_disabled'])]
+    public function test_provider_diagnostics_identify_configuration_errors_without_exposing_response_secrets(string $body, string $reason): void
+    {
+        $this->configureEmailJs();
+        Http::fake(['api.emailjs.com/api/v1.0/email/send' => Http::response($body, 403)]);
+
+        try {
+            Mail::raw('Diagnostic test', fn ($message) => $message->to('customer@example.test')->subject('Test'));
+            $this->fail('The rejected email must throw a transport exception.');
+        } catch (TransportException $exception) {
+            $this->assertStringContainsString('reason='.$reason, $exception->getMessage());
+            $this->assertStringContainsString('private_key_configured=yes', $exception->getMessage());
+            $this->assertStringNotContainsString('secret-value-must-not-be-logged', $exception->getMessage());
+            $this->assertStringNotContainsString('test-private-key', $exception->getMessage());
+        }
+        Http::assertSentCount(1);
+    }
 
     private function configureEmailJs(): void
     {
