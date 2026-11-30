@@ -4,12 +4,14 @@ namespace App\Providers;
 
 use App\BookingStatusNotification;
 use App\Models\NotificationDelivery;
+use App\Services\BrevoTransport;
 use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -29,6 +31,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Mail::extend('brevo', fn (array $config): BrevoTransport => new BrevoTransport((string) config('services.brevo.key')));
+
         DB::prohibitDestructiveCommands(app()->isProduction());
         Queue::looping(function (): void {
             Cache::put('operations:queue_heartbeat', now()->timestamp, now()->addMinutes(10));

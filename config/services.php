@@ -2,6 +2,10 @@
 
 return [
 
+    'brevo' => [
+        'key' => env('BREVO_API_KEY'),
+    ],
+
     'paymongo' => [
         'enabled' => env('PAYMONGO_ENABLED', true),
         'secret_key' => env('PAYMONGO_SECRET_KEY'),

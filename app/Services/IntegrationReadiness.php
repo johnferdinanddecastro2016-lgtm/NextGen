@@ -80,6 +80,7 @@ class IntegrationReadiness
         $mailer = config('mail.mailers.'.config('mail.default'), []);
 
         return match ($mailer['transport'] ?? null) {
+            'brevo' => filled(config('services.brevo.key')),
             'smtp' => filled($mailer['host'] ?? null) && filled($mailer['username'] ?? null) && filled($mailer['password'] ?? null),
             'sendmail' => filled($mailer['path'] ?? null) && is_executable(strtok($mailer['path'], ' ')),
             'ses', 'ses-v2' => class_exists(SesClient::class) && filled(config('services.ses.key')) && filled(config('services.ses.secret')),
